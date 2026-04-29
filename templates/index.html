@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block pagetitle %}
+Home
+{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-12 mb-5 bg-dark text-light p-5">
+            <h1 class="text-center">Welcome to the BMI calculator</h1>
+            <p class="text-center mt-3">This app is built using Flask framework for learning purposes.</p>
+        </div>
+        <div class="col-12 col-md-10 col-lg-8 mx-auto">
+            {% with messages = get_flashed_messages() %}
+            {% if messages %}
+            <div class="alert alert-danger">
+                {% for msg in messages %}
+                <p>{{ msg }}</p>
+                {% endfor %}
+            </div>
+            {% endif %}
+            {% endwith %}
+
+            <form action="/" method="POST">
+                <div class="mb-3">
+                    <label for="weight" class="form-label">Enter your Weight (in KG) *</label>
+                    <input type="number" class="form-control" name="weight" placeholder="50">
+                </div>
+                <div class="mb-3">
+                    <label for="height" class="form-label">Enter your Height (in CM) *</label>
+                    <input type="number" class="form-control" name="height" placeholder="170">
+                </div>
+                <div>
+                    <button type="submit" class="btn btn-primary">Calculate BMI</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {% if bmi is not none %}
+    <div class="col-12 col-md-10 col-lg-8 mx-auto mt-5">
+        <div class="alert alert-info" role="alert">
+            <h4 class="alert-heading">Your BMI is: {{ bmi }}</h4>
+            <h6 class="alert-subtitle">Your BMI category is: {{ category }}</h6>
+            <p>Based on your weight and height, here's your Body Mass Index.</p>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+{% endblock%}

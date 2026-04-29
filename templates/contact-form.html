@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block pagetitle %}
+Contact Form
+{% endblock %}
+
+{% block content %}
+
+<div class="container py-5">
+    <div class="row">
+        <div class="col-12 mb-5 bg-dark text-light p-5">
+            <h1 class="text-center">Fill this form</h1>
+            <p class="text-center mt-3">This form will save in Database and you can check all entries in
+                <code>"/contact-entry"</code> route.
+            </p>
+        </div>
+        <div class="col-12 col-md-10 col-lg-8 mx-auto">
+            {% with messages = get_flashed_messages() %}
+            {% if messages %}
+            <div class="alert alert-danger">
+                {% for msg in messages %}
+                <p>{{ msg }}</p>
+                {% endfor %}
+            </div>
+            {% endif %}
+            {% endwith %}
+
+            <form action="/contact-form" method="POST">
+                <div class="mb-3">
+                    <label for="name" class="form-label">Name *</label>
+                    <input type="text" class="form-control" name="name" placeholder="John Doe" required>
+                </div>
+                <div class="mb-3">
+                    <label for="phone" class="form-label">Phone Number *</label>
+                    <input type="number" class="form-control" name="phone" placeholder="1234567890">
+                </div>
+                <div class="mb-3">
+                    <label for="email" class="form-label">Email *</label>
+                    <input type="email" class="form-control" name="email" required placeholder="john.doe@example.com">
+                </div>
+                <div class="mb-3">
+                    <label for="message" class="form-label">Message *</label>
+                    <textarea class="form-control" name="message" required
+                        placeholder="Enter your message here..."></textarea>
+                </div>
+                <div>
+                    <button type="submit" class="btn btn-primary">Submit</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% endblock%}
