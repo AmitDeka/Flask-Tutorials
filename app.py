@@ -1,7 +1,26 @@
 from flask import Flask, render_template, flash, request, redirect, url_for
-# import regex as re
+import sqlite3
 
 app = Flask(__name__)
+
+def init_db():
+    conn = sqlite3.connect("contacts.db")
+    cursor = conn.cursor()
+
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS contacts (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL,
+            phone TEXT NOT NULL,
+            email TEXT NOT NULL,
+            message TEXT NOT NULL
+        )
+    """)
+
+    conn.commit()
+    conn.close()
+
+init_db()
 
 app.config['SECRET_KEY']="bmicalc"
 
@@ -58,21 +77,61 @@ def bmi_category(bmi):
 @app.route('/contact-form', methods=["GET","POST"])
 def contact_form():
     if request.method == "POST":
-        name = request.form.get("name").stripe()
-        phone = request.form.get("phone").strip()
-        email = request.form.get("email").strip()
-        message = request.form.get("message").strip()
+        name = request.form.get("name", "").strip()
+        phone = request.form.get("phone", "").strip()
+        email = request.form.get("email", "").strip()
+        message = request.form.get("message", "").strip()
         if not name or not phone or not email or not message:
             flash("Please fill out all fields")
             return redirect(url_for('contact_form')) 
 
+         # save to DB
+        conn = sqlite3.connect("contacts.db")
+        cursor = conn.cursor()
+
+        cursor.execute("""
+            INSERT INTO contacts (name, phone, email, message)
+            VALUES (?, ?, ?, ?)
+        """, (name, phone, email, message))
+
+        conn.commit()
+        conn.close()
+
+        flash("Form submitted successfully!", "success")
+        return redirect(url_for('contact_form'))
 
 
     return render_template('contact-form.html')
 
 @app.route("/contact-entry")
 def contact_entry():
-    return render_template("contact-entry.html")
+    conn = sqlite3.connect("contacts.db")
+    cursor = conn.cursor()
+
+    cursor.execute("SELECT * FROM contacts ORDER BY id DESC")
+    contacts = cursor.fetchall()
+
+    conn.close()
+    return render_template("contact-entry.html", contacts=contacts)
+
+
+@app.route("/contact-entry/delete/<int:id>", methods=["POST"])
+def delete_contact(id):
+
+    if not id:
+        flash("Invalid ID")
+        return redirect(url_for('contact_entry'))
+    
+    con = sqlite3.connect("contacts.db")
+    cursor = con.cursor()
+    cursor.execute("DELETE FROM contacts where id=?", (id,))
+
+    con.commit()
+    con.close()
+
+    flash("Contact deleted successfully!", "success")
+    return redirect(url_for("contact_entry"))
+
 
 if __name__ == "__main__":
  app.run(port=5151, debug=True)
